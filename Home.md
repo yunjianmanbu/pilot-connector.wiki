@@ -1,37 +1,38 @@
-# Pilot Connector 中继器 · Wiki
+# Pilot Connector · Wiki
 
-一个**盲转发**的云端中继：按房间转发 WebSocket 帧，不存消息、不持端到端密钥。它存在的唯一理由是
-「手机和电脑不在同一个网络时，两边能互相找到」。你可以不信任官方，自己部署一个。
+**English** | [中文](Home.zh-CN)
 
-![CI](https://github.com/yunjianmanbu/pilot-connector/actions/workflows/ci.yml/badge.svg)
+A **blind** cloud relay: it forwards WebSocket frames by room, stores no messages and holds no end-to-end keys. Its only reason to exist is "phone and computer are not on the same network, but both sides need to find each other". You do not have to trust the vendor — deploy your own.
 
-## 部署
+[![CI](https://github.com/yunjianmanbu/pilot-connector/actions/workflows/ci.yml/badge.svg)](https://github.com/yunjianmanbu/pilot-connector/actions/workflows/ci.yml)
+
+## Deploy
 
 ```bash
-# Linux / macOS，一行装好并注册为系统服务
+# Linux / macOS: install and register as a system service in one line
 curl -fsSL https://download.medpilot.cc/pilot/connector/install.sh | sudo bash
 ```
 
-Windows 用 `install.ps1`；手动跑就是 `node server.mjs`。细节（端口、BIND、反向代理、TLS）见
-[README](https://github.com/yunjianmanbu/pilot-connector)。
+On Windows use `install.ps1`; running it by hand is just `node server.mjs`. Details (port, BIND, reverse proxy, TLS) are in the [README](https://github.com/yunjianmanbu/pilot-connector#readme).
 
-## 它是怎么做到「盲」的
+## How it stays blind
 
-- 客户端在**手机与电脑之间**协商端到端密钥，中继只看到房间号与密文帧；
-- 中继不做内容解析、不落盘、不记录消息；
-- 因此**换掉中继不会丢数据**，也不需要你信任中继运营者。
+- The clients negotiate the end-to-end key **between phone and computer**; the relay only sees a room id and ciphertext frames.
+- The relay parses no content, writes nothing to disk and logs no messages.
+- So **replacing the relay loses no data**, and you never have to trust the operator.
 
-## 运维要点
+## Operating notes
 
-| 项 | 说明 |
+| Item | Detail |
 | --- | --- |
-| 端口 | 默认 `8787`，`PORT` / `BIND` / `WS_PATH` 可改 |
-| 健康检查 | `GET /healthz` |
-| 房间上限 | `MAX_ROOMS`，默认 10000 |
-| 许可证 | Apache-2.0，自己托管、甚至商业托管都无需额外授权（保留 `NOTICE` 即可） |
+| Port | `8787` by default; `PORT` / `BIND` / `WS_PATH` are configurable |
+| Health check | `GET /healthz` (also reports `sources` and `blockedSources`) |
+| Room cap | `MAX_ROOMS`, 10000 by default |
+| Abuse levers | `MAX_CONNECTIONS_PER_IP` (64 by default, `0` disables), `RELAY_BLOCK_IPS` |
+| License | Apache-2.0 — self-hosting, even commercially, needs no extra permission (keep `NOTICE`) |
 
-## 出问题该在哪说
+## Where to report something
 
-- 部署遇到问题 → [Issues](https://github.com/yunjianmanbu/pilot-connector/issues/new/choose)
-- 提问 → [Discussions](https://github.com/yunjianmanbu/pilot/discussions)
-- 安全漏洞 → [SECURITY.md](https://github.com/yunjianmanbu/pilot-connector/blob/main/SECURITY.md)
+- Deployment problems → [Issues](https://github.com/yunjianmanbu/pilot-connector/issues/new/choose)
+- Questions → [Discussions](https://github.com/yunjianmanbu/pilot/discussions)
+- Security vulnerability → [SECURITY.md](https://github.com/yunjianmanbu/pilot-connector/blob/main/SECURITY.md)
